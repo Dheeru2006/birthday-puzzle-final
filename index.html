@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Birthday Adventure</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#ff758c,#ff7eb3);
+overflow:hidden;
+color:white;
+text-align:center;
+}
+
+/* floating hearts */
+
+.heart{
+position:absolute;
+font-size:20px;
+animation:float 6s linear infinite;
+z-index:0;
+pointer-events:none;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh)}
+100%{transform:translateY(-10vh)}
+}
+
+/* main card */
+
+.card{
+background:rgba(0,0,0,0.4);
+padding:40px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+max-width:400px;
+position:relative;
+z-index:1;
+}
+
+/* buttons */
+
+button{
+padding:10px 25px;
+border:none;
+border-radius:10px;
+font-size:18px;
+cursor:pointer;
+background:#ff4081;
+color:white;
+transition:0.3s;
+}
+
+button:hover{
+background:#ff1f6b;
+}
+
+/* input */
+
+input{
+padding:10px;
+font-size:16px;
+border-radius:10px;
+border:none;
+width:200px;
+text-align:center;
+}
+
+/* hidden sections */
+
+.hidden{
+display:none;
+}
+
+/* heart puzzle grid */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,80px);
+gap:20px;
+justify-content:center;
+margin-top:20px;
+}
+
+.tile{
+font-size:40px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.tile:hover{
+transform:scale(1.2);
+}
+
+/* qr box */
+
+.qr{
+margin-top:20px;
+border:6px solid white;
+border-radius:15px;
+padding:10px;
+background:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+
+<div class="card" id="start">
+
+<h1>🎂 Birthday Adventure ❤️</h1>
+<p>Complete the challenge to unlock the surprise</p>
+
+<button onclick="start()">Start</button>
+
+</div>
+
+<!-- LEVEL 1 QUESTION -->
+
+<div id="level1" class="card hidden">
+
+<h2>Level 1 – First Key 🔐</h2>
+
+<p>
+Which year did I propose to you?
+</p>
+
+<input id="answer" placeholder="Enter the year">
+
+<br><br>
+
+<button onclick="checkAnswer()">Submit</button>
+
+<p id="msg"></p>
+
+</div>
+
+<!-- LEVEL 2 PUZZLE -->
+
+<div id="level2" class="card hidden">
+
+<h2>Level 2 – Find the Lucky Heart ❤️</h2>
+
+<p>Only one heart unlocks the surprise</p>
+
+<div class="grid">
+
+<div class="tile" onclick="checkHeart(1)">❤️</div>
+<div class="tile" onclick="checkHeart(2)">❤️</div>
+<div class="tile" onclick="checkHeart(3)">❤️</div>
+<div class="tile" onclick="checkHeart(4)">❤️</div>
+<div class="tile" onclick="checkHeart(5)">❤️</div>
+<div class="tile" onclick="checkHeart(6)">❤️</div>
+
+</div>
+
+<p id="puzzleMsg"></p>
+
+</div>
+
+
+<!-- LEVEL 3 -->
+
+<div id="level3" class="card hidden">
+
+<h2>Level 3 – Final Key 🔑</h2>
+
+<p>Complete the sentence</p>
+
+<h1 style="margin-top:20px;">
+I <span id="dropzone" style="border-bottom:3px solid white; padding:10px 40px;"></span> You
+</h1>
+
+<br>
+
+<div 
+id="heart"
+draggable="true"
+style="font-size:40px; cursor:grab;"
+>
+❤️
+</div>
+
+<p id="dragMsg"></p>
+
+</div>
+
+
+
+
+<!-- QR CODE -->
+
+<div id="qr" class="card hidden">
+
+<h2>🎁 You found the surprise!</h2>
+
+<p>Scan this QR code</p>
+
+<img src="qr.png" width="220" class="qr">
+
+</div>
+
+<audio id="bgmusic" loop>
+<source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* floating hearts animation */
+
+setInterval(()=>{
+let heart=document.createElement("div")
+heart.className="heart"
+heart.innerHTML="❤️"
+heart.style.left=Math.random()*100+"vw"
+heart.style.fontSize=(20+Math.random()*20)+"px"
+
+document.body.appendChild(heart)
+
+setTimeout(()=>{
+heart.remove()
+},6000)
+
+},300)
+
+
+
+
+
+/* start button */
+
+function start(){
+
+document.getElementById("start").style.display="none"
+document.getElementById("level1").classList.remove("hidden")
+
+let music = document.getElementById("bgmusic")
+music.volume = 0.3   // volume range: 0.0 to 1.0
+music.play()
+
+}
+
+/* question check */
+
+function checkAnswer(){
+
+let ans=document.getElementById("answer").value.toLowerCase()
+
+if(ans=="2023"){
+
+document.getElementById("level1").style.display="none"
+document.getElementById("level2").classList.remove("hidden")
+
+}
+else{
+
+document.getElementById("msg").innerHTML="Try again ❤️"
+
+}
+
+}
+
+
+
+
+
+/* heart puzzle */
+
+let luckyHeart = Math.floor(Math.random() * 6) + 1;
+
+function checkHeart(num){
+
+if(num == luckyHeart){
+
+document.getElementById("level2").style.display="none";
+document.getElementById("level3").classList.remove("hidden");
+
+}
+else{
+
+document.getElementById("puzzleMsg").innerHTML="Not this heart… try another ❤️";
+
+}
+
+}
+
+
+/* drag heart puzzle */
+
+let heart = document.getElementById("heart")
+let dropzone = document.getElementById("dropzone")
+
+heart.addEventListener("dragstart", function(e){
+e.dataTransfer.setData("text","heart")
+})
+
+dropzone.addEventListener("dragover", function(e){
+e.preventDefault()
+})
+
+dropzone.addEventListener("drop", function(e){
+
+e.preventDefault()
+
+dropzone.innerHTML="❤️"
+
+setTimeout(()=>{
+
+document.getElementById("level3").style.display="none"
+document.getElementById("qr").classList.remove("hidden")
+
+},1000)
+
+})
+
+
+
+
+</script>
+
+</body>
+</html>
